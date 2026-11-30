@@ -30,7 +30,7 @@ Esta versão está sendo reconstruída como um MVP em Java e Spring Boot. A apli
 | Versionamento do banco | Flyway |
 | Mensageria | RabbitMQ |
 | Segurança | Spring Security + OAuth 2.1/OIDC |
-| Observabilidade | Spring Boot Actuator + Micrometer |
+| Observabilidade | Actuator + Micrometer + Prometheus + Grafana |
 | Testes | JUnit 5 + Mockito + Testcontainers |
 | Containerização | Docker + Docker Compose |
 | CI | GitHub Actions |
@@ -52,13 +52,14 @@ O `core` se comunica de forma assíncrona com `notification` e `worker` por meio
 | Serviço | Porta | Acesso |
 |---|---:|---|
 | Core | `8080` | `http://localhost:8080` |
+| Keycloak | `8081` | `http://localhost:8081` |
 | PostgreSQL | `5432` | `localhost:5432` |
 | RabbitMQ | `5672` | `localhost:5672` |
 | RabbitMQ Management | `15672` | `http://localhost:15672` |
 | MinIO | `9000` | `http://localhost:9000` |
 | MinIO Console | `9001` | `http://localhost:9001` |
 
-Os módulos `notification` e `worker` são consumidores de filas e não expõem portas no Docker Compose.
+Os módulos `notification` e `worker` são consumidores de filas e não publicam portas no Docker Compose. Em `production`, disponibilizam métricas somente na rede interna.
 
 ## 4. Pré-requisitos
 
@@ -137,7 +138,7 @@ O endpoint consolidado `PATCH /admin/prestadores/{id}/status` exige `ADMIN`. Qua
 
 A transação do PostgreSQL não inclui o Keycloak. Se a role for atribuída, mas sua resposta se perder ou o commit local falhar, o usuário poderá ter `PROVIDER` com o cadastro ainda pendente. Nesse caso, repita a aprovação: atribuir uma role já existente é seguro e permite concluir o cadastro. Não há remoção automática da role nem transação distribuída. O frontend deve renovar o access token para receber `PROVIDER` após a aprovação; o JWT já emitido não é alterado.
 
-O `compose.yaml` completo ainda não inclui Keycloak: nesse modo, disponibilize-o na rede do `core` e ajuste `KEYCLOAK_SERVER_URL` para o servidor utilizado.
+O `compose.yaml` completo também inclui Keycloak e importa o mesmo realm. Nesse modo, o core acessa a Admin API por `http://keycloak:8080`, enquanto o navegador usa `http://localhost:8081`.
 
 ### 6.2.2. Administração de usuários e introspecção
 
@@ -182,20 +183,35 @@ docker compose -f compose.dev.yaml --env-file .env.dev down
 
 ## 7. Executar pelo Docker Compose
 
-Neste modo, todas as aplicações e dependências executam em contêineres. Dentro da rede do Compose, os hosts devem usar os nomes `postgres` e `rabbitmq`, como definido em `.env.example`.
+Neste modo, todas as aplicações e dependências executam em contêineres. Dentro da rede do Compose, os hosts usam os nomes `postgres`, `rabbitmq`, `minio` e `keycloak`, como definido em `.env.example`.
 
 ```bash
 # 1. Criar o arquivo utilizado pelo Compose
 cp .env.example .env
 
-# 2. Construir as imagens e subir o ambiente completo
+# 2. Preencher KEYCLOAK_CLIENT_SECRET e POSTGRES_METRICS_PASSWORD no .env
+# Gere o secret conforme a seção 6.2.1 e use uma senha dedicada para as métricas.
+
+# 3. Provisionar o usuário de monitoramento (PowerShell 7)
+docker compose up -d --wait postgres
+pwsh -File infra/observability/observability.ps1 -Acao PrepararBanco
+
+# 4. Construir as imagens e subir o ambiente completo
 docker compose up --build -d
 
-# 3. Acompanhar os logs
+# 5. Acompanhar os logs
 docker compose logs -f
 ```
 
-Depois da inicialização, o `core` estará disponível em `http://localhost:8080` e o painel do RabbitMQ em `http://localhost:15672`.
+Depois da inicialização, o `core` estará disponível em `http://localhost:8080`, o Keycloak em `http://localhost:8081` e o painel do RabbitMQ em `http://localhost:15672`. O Keycloak usa `start-dev` para este ambiente local; uma implantação pública exige configuração de produção própria.
+
+O Compose fornece `KEYCLOAK_CLIENT_SECRET` ao Keycloak para importação e ao core para introspecção e Admin API. Se o volume já contiver o realm, a importação não atualiza o secret existente: siga a seção 6.2.1, usando o `.env` deste ambiente. Os dois modos de execução são alternativas e não devem subir simultaneamente usando as mesmas portas.
+
+`KC_HOSTNAME=http://localhost:8081` define o endereço público do Keycloak e `KEYCLOAK_ISSUER_URI` acompanha esse endereço. No Compose completo, `KEYCLOAK_SERVER_URL` e `KEYCLOAK_JWK_SET_URI` usam o endereço interno `http://keycloak:8080`; na IDE, ambos usam `http://localhost:8081`. As propriedades JWT permanecem disponíveis na configuração, mas a autenticação atual usa introspecção.
+
+Para alterar a porta de acesso ao core no Docker, use `CORE_HTTP_PORT` (por exemplo, `8090`) e ajuste `APP_PUBLIC_URL` para a URL correspondente. A porta interna permanece `8080`, definida pelo Compose. Na IDE, `CORE_SPRING_SERVER_PORT` controla a porta do processo. Se o `.env` local foi criado antes dessa separação, migre a porta publicada para `CORE_HTTP_PORT`; o padrão é `8080`.
+
+O `.dockerignore` exclui arquivos `.env*`, metadados do Git/IDE/agente, diretórios `target` e outros artefatos locais do contexto de build. Os arquivos de ambiente continuam disponíveis para o Compose em tempo de execução.
 
 Comandos úteis:
 
@@ -213,7 +229,11 @@ docker compose down
 docker compose down -v
 ```
 
-> `docker compose down -v` remove os dados locais do PostgreSQL, RabbitMQ e MinIO. Use esse comando apenas quando desejar reiniciar completamente o ambiente.
+> `docker compose down -v` remove os dados locais do PostgreSQL, RabbitMQ, MinIO e Keycloak. Use esse comando apenas quando desejar reiniciar completamente o ambiente.
+
+### 7.1. Métricas dos serviços
+
+Para preparar a coleta e os dashboards no Compose completo, siga [Observabilidade — preparação e acesso](docs/Observabilidade.md). Prometheus coleta os nove alvos da etapa 1, e Grafana provisiona a pasta **Wonder** com **Visão geral**, **Aplicações**, **Processamento assíncrono** e **Infraestrutura**, usando somente métricas existentes. Antes de subir o ambiente completo, defina `GRAFANA_ADMIN_PASSWORD` no `.env` ou ambiente, provisione o usuário PostgreSQL e gere o token MinIO conforme a documentação. Grafana não exige arquivo separado de senha. Acesse [Grafana](http://localhost:3000) e [Prometheus](http://localhost:9090); as novas interfaces são publicadas somente no loopback. Os endpoints de gerenciamento continuam internos e os consumidores permanecem sem HTTP no desenvolvimento.
 
 ## 8. Testes
 

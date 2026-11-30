@@ -30,6 +30,14 @@
 		<jacoco.minimum.branch>0.75</jacoco.minimum.branch>
 	</properties>
 	<dependencies>
+		<dependency>
+			<groupId>io.micrometer</groupId>
+			<artifactId>micrometer-registry-prometheus</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
 		<!-- Mesmo suporte JVM exigido pelo SDK MinIO já utilizado no core. -->
 		<dependency>
 			<groupId>com.squareup.okhttp3</groupId>
