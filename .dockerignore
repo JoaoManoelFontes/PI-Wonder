@@ -1,0 +1,12 @@
+.git
+.idea
+.vscode
+.codex
+.agents
+.env
+.env.*
+.secrets
+**/target
+**/node_modules
+**/*.log
+**/*.iml
