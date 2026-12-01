@@ -276,8 +276,16 @@ class EmailServiceIntegrationTest {
         assertThat(mensagem.getAllRecipients()).hasSize(1);
         assertThat(mensagem.getAllRecipients()[0].toString()).isEqualTo("ana@example.com");
         assertThat(mensagem.getSubject()).isEqualTo("Exportação concluída com sucesso no Wonder");
-        assertThat(mensagem.getContent().toString()).contains("Ana São José", "concluída com sucesso",
-                "arquivo.csv", link, "21/11/2026 09:00:00 -03:00");
+        Multipart alternativas = encontrarAlternativas(mensagem);
+        assertThat(alternativas).isNotNull();
+        assertThat(alternativas.getCount()).isEqualTo(2);
+        assertThat(alternativas.getBodyPart(0).isMimeType("text/plain")).isTrue();
+        assertThat(alternativas.getBodyPart(0).getContent().toString()).contains(
+                "Ana São José", "concluída com sucesso", "arquivo.csv", link, "21/11/2026 09:00");
+        assertThat(alternativas.getBodyPart(1).isMimeType("text/html")).isTrue();
+        assertThat(alternativas.getBodyPart(1).getContent().toString()).contains(
+                "Ana São José", "arquivo.csv", "Baixar arquivo CSV", "21/11/2026 09:00",
+                "X-Amz-Signature=abc%2F123&amp;x=1");
     }
 
     @Test
