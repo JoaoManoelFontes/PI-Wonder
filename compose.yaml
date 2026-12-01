@@ -23,7 +23,6 @@ services:
       # env_file é comum; a senha dedicada não deve chegar às aplicações.
       POSTGRES_METRICS_PASSWORD: ""
       GRAFANA_ADMIN_PASSWORD: ""
-      MINIO_METRICS_TOKEN: ""
     ports:
       - "${CORE_HTTP_PORT:-8080}:8080"
     depends_on:
@@ -48,7 +47,6 @@ services:
       MAIL_PORT: ${MAIL_PORT:-1025}
       POSTGRES_METRICS_PASSWORD: ""
       GRAFANA_ADMIN_PASSWORD: ""
-      MINIO_METRICS_TOKEN: ""
     depends_on:
       mailhog:
         condition: service_healthy
@@ -67,7 +65,6 @@ services:
     environment:
       POSTGRES_METRICS_PASSWORD: ""
       GRAFANA_ADMIN_PASSWORD: ""
-      MINIO_METRICS_TOKEN: ""
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -82,14 +79,17 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_METRICS_USER: ${POSTGRES_METRICS_USER:-wonder_metrics}
+      POSTGRES_METRICS_PASSWORD: ${POSTGRES_METRICS_PASSWORD:?Defina POSTGRES_METRICS_PASSWORD no .env}
       PGTZ: UTC
       TZ: UTC
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./infra/observability/postgres-metrics.sql:/docker-entrypoint-initdb.d/10-postgres-metrics.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -122,7 +122,7 @@ services:
       MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY}
       MINIO_BROWSER: "on"
       MINIO_CONSOLE_PORT: "9001"
-      MINIO_PROMETHEUS_AUTH_TYPE: ${MINIO_PROMETHEUS_AUTH_TYPE:-jwt}
+      MINIO_PROMETHEUS_AUTH_TYPE: public
     ports:
       - "${MINIO_PORT:-9000}:9000"
       - "${MINIO_CONSOLE_PORT:-9001}:9001"
@@ -184,17 +184,14 @@ services:
   prometheus:
     image: prom/prometheus:v3.5.1
     restart: unless-stopped
-    entrypoint: [/bin/sh, /etc/prometheus/iniciar.sh]
-    environment:
-      MINIO_METRICS_TOKEN: ${MINIO_METRICS_TOKEN:-}
     command:
+      - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
       - --storage.tsdb.retention.time=7d
     ports:
       - "127.0.0.1:${PROMETHEUS_HTTP_PORT:-9090}:9090"
     volumes:
       - ./infra/observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - ./infra/observability/prometheus/iniciar.sh:/etc/prometheus/iniciar.sh:ro
       - prometheus_data:/prometheus
 
   grafana:

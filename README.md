@@ -189,21 +189,19 @@ Neste modo, todas as aplicações e dependências executam em contêineres. Dent
 # 1. Criar o arquivo utilizado pelo Compose
 cp .env.example .env
 
-# 2. Preencher KEYCLOAK_CLIENT_SECRET e POSTGRES_METRICS_PASSWORD no .env
+# 2. Preencher KEYCLOAK_CLIENT_SECRET, POSTGRES_METRICS_PASSWORD e GRAFANA_ADMIN_PASSWORD no .env
 # Gere o secret conforme a seção 6.2.1 e use uma senha dedicada para as métricas.
 
-# 3. Provisionar o usuário de monitoramento (PowerShell 7)
-docker compose up -d --wait postgres
-pwsh -File infra/observability/observability.ps1 -Acao PrepararBanco
-
-# 4. Construir as imagens e subir o ambiente completo
+# 3. Construir as imagens e subir o ambiente completo
 docker compose up --build -d
 
-# 5. Acompanhar os logs
+# 4. Acompanhar os logs
 docker compose logs -f
 ```
 
 Depois da inicialização, o `core` estará disponível em `http://localhost:8080`, o Keycloak em `http://localhost:8081` e o painel do RabbitMQ em `http://localhost:15672`. O Keycloak usa `start-dev` para este ambiente local; uma implantação pública exige configuração de produção própria.
+
+Em banco novo, o PostgreSQL executa automaticamente o SQL de criação do usuário de métricas. O MinIO expõe métricas sem JWT, preservando a autenticação S3 e as permissões dos objetos. Grafana e Prometheus ficam no loopback, nas portas 3000 e 9090. Para banco existente, execução manual do SQL ou acesso via túnel SSH, consulte [Observabilidade](docs/Observabilidade.md).
 
 O Compose fornece `KEYCLOAK_CLIENT_SECRET` ao Keycloak para importação e ao core para introspecção e Admin API. Se o volume já contiver o realm, a importação não atualiza o secret existente: siga a seção 6.2.1, usando o `.env` deste ambiente. Os dois modos de execução são alternativas e não devem subir simultaneamente usando as mesmas portas.
 
