@@ -42,8 +42,11 @@ class ExportacaoConcluidaListenerTest {
         assertThat(email.assunto()).isEqualTo("Exportação concluída com sucesso no Wonder");
         assertThat(email.texto()).contains("Olá, Ana São José!", "concluída com sucesso", "usuarios.csv",
                 "https://arquivos.example.com/usuarios.csv?assinatura=abc%2F123&x=1",
-                "20/11/2026 23:30:00 -03:00", "nova exportação");
-        assertThat(email.html()).isNull();
+                "20/11/2026 23:30", "nova exportação");
+        assertThat(email.html()).contains("Exportação concluída", "Olá, Ana São José!",
+                "Exportação de usuários", "usuarios.csv", "20/11/2026 23:30",
+                "https://arquivos.example.com/usuarios.csv?assinatura=abc%2F123&amp;x=1",
+                "Baixar arquivo CSV", "Equipe Wonder");
     }
 
     @Test
