@@ -2,6 +2,7 @@
   "realm": "wonder",
   "enabled": true,
   "displayName": "Wonder",
+  "loginTheme": "wonder",
   "registrationAllowed": true,
   "loginWithEmailAllowed": true,
   "duplicateEmailsAllowed": false,
