@@ -28,7 +28,11 @@ O cenário principal utilizará uma rota administrativa de exportação para per
 k6 → Core → RabbitMQ → Worker → MinIO → Notification
 ```
 
-Antes da medição final será realizada uma execução piloto para definir uma carga que faça a fila crescer sem tornar a máquina geradora o gargalo.
+O piloto progressivo definiu a carga oficial em 16 solicitações por segundo durante 30
+segundos. Esse cenário fez o backlog crescer com um worker, sem falhas HTTP, DLQ ou
+iterações descartadas. A tentativa de 32 solicitações por segundo saturou o Core e o
+gerador antes de produzir uma comparação isolada dos workers, por isso foi mantida
+somente como evidência do limite do ambiente.
 
 ## Ferramentas
 
@@ -76,7 +80,7 @@ A comparação dos três cenários fornece as evidências necessárias para aval
 
 1. validar a execução simultânea de três workers;
 2. preparar dados reproduzíveis para a exportação;
-3. criar e versionar o script k6;
-4. executar o piloto e definir os critérios de aceitação;
+3. criar e versionar o script k6; concluído;
+4. executar o piloto e definir os critérios de aceitação; concluído;
 5. realizar as medições com 1, 2 e 3 workers;
 6. consolidar os gráficos, comparações e conclusões no relatório de testes.

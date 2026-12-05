@@ -73,3 +73,20 @@ Os parâmetros permitem variar o piloto sem editar o JavaScript:
 O script mede duração das solicitações, taxa de sucesso, checks, requisições aceitas e
 falhas. Cada execução salva o resumo JSON em `scripts/testes-carga/resultados`. Use um
 token novo antes de cada medição para evitar que a expiração interfira no resultado.
+
+## Carga oficial definida pelo piloto
+
+O piloto progressivo definiu a carga de comparação em 16 solicitações por segundo
+durante 30 segundos. Esse foi o maior cenário sem falhas ou iterações descartadas que
+produziu backlog mensurável com um worker.
+
+```powershell
+.\scripts\testes-carga\executar-k6.ps1 `
+  -Taxa 16 `
+  -Duracao 30s `
+  -VusIniciais 32 `
+  -VusMaximos 80 `
+  -Cenario medicao-1-worker
+```
+
+Os resultados e a justificativa estão em `docs/Testes-Carga-Piloto.md`.
