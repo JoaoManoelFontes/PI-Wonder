@@ -3,7 +3,7 @@
 | Registro | Informação |
 | --- | --- |
 | Data | 02/12/2026 |
-| Situação | Decisão aprovada pelo grupo |
+| Situação | Decisão executada e validada |
 | Escopo | Testes de carga do fluxo assíncrono de exportações |
 
 ## Contexto
@@ -46,7 +46,7 @@ somente como evidência do limite do ambiente.
 
 ## Resultados e evidências
 
-Cada cenário deverá ser repetido nas mesmas condições. Os resultados registrarão:
+Cada cenário foi repetido três vezes nas mesmas condições. Os resultados registraram:
 
 - média e p95 do tempo de resposta da API;
 - requisições aceitas por segundo e quantidade total de solicitações;
@@ -60,7 +60,14 @@ Cada cenário deverá ser repetido nas mesmas condições. Os resultados registr
 - ganho percentual entre 1 e 2, 1 e 3, e 2 e 3 workers;
 - gargalos identificados e comportamento observado ao aumentar as instâncias.
 
-Também serão preservados a saída do k6, os gráficos do Grafana, as evidências do RabbitMQ, a configuração da máquina, a quantidade de dados, a data e o commit utilizado em cada execução.
+As nove medições oficiais aceitaram 4.328 solicitações sem falhas, descartes ou DLQ.
+A mediana do tempo de drenagem caiu de 20 segundos com um worker para 14 segundos com
+dois e 10 segundos com três. A mediana do backlog caiu de 52 para 35 e depois para 3
+mensagens. O relatório completo está em [Relatório dos testes de carga e escala
+horizontal](Relatorio-Testes-Carga.md).
+
+O relatório preserva os resultados consolidados do k6, as evidências das filas, a
+configuração da máquina, a quantidade de dados, o período e o commit de referência.
 
 ## Justificativa
 
@@ -78,9 +85,9 @@ A comparação dos três cenários fornece as evidências necessárias para aval
 
 ## Próximos passos
 
-1. validar a execução simultânea de três workers;
-2. preparar dados reproduzíveis para a exportação;
+1. validar a execução simultânea de três workers; concluído;
+2. preparar dados reproduzíveis para a exportação; concluído;
 3. criar e versionar o script k6; concluído;
 4. executar o piloto e definir os critérios de aceitação; concluído;
-5. realizar as medições com 1, 2 e 3 workers;
-6. consolidar os gráficos, comparações e conclusões no relatório de testes.
+5. realizar as medições com 1, 2 e 3 workers; concluído;
+6. consolidar os gráficos, comparações e conclusões no relatório de testes; concluído.

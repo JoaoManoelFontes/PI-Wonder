@@ -50,8 +50,8 @@ da escala dos workers.
 
 ## Critérios das medições oficiais
 
-Cada cenário com 1, 2 e 3 workers deverá usar os mesmos parâmetros e começar com as
-filas de geração e DLQs vazias. Serão registrados:
+Cada cenário com 1, 2 e 3 workers utilizou os mesmos parâmetros e começou com as filas
+de geração e DLQs vazias. Foram registrados:
 
 - taxa de sucesso da API de pelo menos 99% e nenhuma iteração descartada;
 - média, p95 e máximo da resposta HTTP;
@@ -60,3 +60,6 @@ filas de geração e DLQs vazias. Serão registrados:
 - mensagens em DLQ;
 - CPU e memória do Core, workers, RabbitMQ e PostgreSQL;
 - quantidade de consumidores e arquivos concluídos.
+
+As medições oficiais foram concluídas e estão consolidadas em
+[Relatório dos testes de carga e escala horizontal](Relatorio-Testes-Carga.md).
