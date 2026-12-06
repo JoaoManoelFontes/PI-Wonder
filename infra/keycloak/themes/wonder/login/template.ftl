@@ -42,9 +42,9 @@
         <h2>Seu cuidado,<br>do seu jeito.</h2>
         <p class="wonder-copy">Encontre profissionais, escolha seus serviços e agende com praticidade.</p>
         <ul class="wonder-benefits">
-          <li><span class="wonder-benefit-icon"><img src="${url.resourcesPath}/img/calendar-icon.svg" alt=""></span><strong>Agendamento simples</strong></li>
-          <li><span class="wonder-benefit-icon"><img src="${url.resourcesPath}/img/bell-icon.svg" alt=""></span><strong>Acompanhe seus horários</strong></li>
-          <li><span class="wonder-benefit-icon"><img src="${url.resourcesPath}/img/star-icon.svg" alt=""></span><strong>Profissionais avaliados</strong></li>
+          <li><span class="wonder-benefit-icon wonder-ionicon" aria-hidden="true">&#xF1D6;</span><strong>Agendamento simples</strong></li>
+          <li><span class="wonder-benefit-icon wonder-ionicon" aria-hidden="true">&#xF47F;</span><strong>Acompanhe seus horários</strong></li>
+          <li><span class="wonder-benefit-icon wonder-ionicon" aria-hidden="true">&#xF599;</span><strong>Profissionais avaliados</strong></li>
         </ul>
       </div>
     </section>
