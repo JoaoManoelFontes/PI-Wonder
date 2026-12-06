@@ -1,0 +1,26 @@
+<svg width="486" height="342" viewBox="0 0 486 342" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="486" height="342" fill="#F5F5F5"/>
+<g id="Cliente &#194;&#183; Acesso (login e Keycloak)">
+<path d="M-399 -2028C-399 -2029.1 -398.105 -2030 -397 -2030H1399C1400.1 -2030 1401 -2029.1 1401 -2028V1038C1401 1039.1 1400.1 1040 1399 1040H-397C-398.105 1040 -399 1039.1 -399 1038V-2028Z" fill="#130326"/>
+<path d="M-397 -2030V-2029H1399V-2030V-2031H-397V-2030ZM1401 -2028H1400V1038H1401H1402V-2028H1401ZM1399 1040V1039H-397V1040V1041H1399V1040ZM-399 1038H-398V-2028H-399H-400V1038H-399ZM-397 1040V1039C-397.552 1039 -398 1038.55 -398 1038H-399H-400C-400 1039.66 -398.657 1041 -397 1041V1040ZM1401 1038H1400C1400 1038.55 1399.55 1039 1399 1039V1040V1041C1400.66 1041 1402 1039.66 1402 1038H1401ZM1399 -2030V-2029C1399.55 -2029 1400 -2028.55 1400 -2028H1401H1402C1402 -2029.66 1400.66 -2031 1399 -2031V-2030ZM-397 -2030V-2031C-398.657 -2031 -400 -2029.66 -400 -2028H-399H-398C-398 -2028.55 -397.552 -2029 -397 -2029V-2030Z" fill="black" fill-opacity="0.1"/>
+<g id="Cliente v4 / Desktop / Keycloak &#194;&#183; Entrar">
+<rect width="1440" height="900" transform="translate(-234)" fill="#F6F3FA"/>
+<g id="Hero" clip-path="url(#clip0_1200_2367)">
+<rect width="720" height="900" transform="translate(-234)" fill="#5D14A6"/>
+<g id="Glow 1" filter="url(#filter0_f_1200_2367)">
+<circle cx="378" cy="-36" r="288" fill="#8100FF"/>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<filter id="filter0_f_1200_2367" x="0" y="-414" width="756" height="756" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="45" result="effect1_foregroundBlur_1200_2367"/>
+</filter>
+<clipPath id="clip0_1200_2367">
+<rect width="720" height="900" fill="white" transform="translate(-234)"/>
+</clipPath>
+</defs>
+</svg>
