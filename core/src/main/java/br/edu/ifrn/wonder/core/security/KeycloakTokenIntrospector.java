@@ -16,14 +16,20 @@ import org.springframework.security.oauth2.server.resource.introspection.OpaqueT
 public class KeycloakTokenIntrospector implements OpaqueTokenIntrospector {
 
     private final OpaqueTokenIntrospector delegado;
+    private final String issuerEsperado;
 
-    public KeycloakTokenIntrospector(OpaqueTokenIntrospector delegado) {
+    public KeycloakTokenIntrospector(OpaqueTokenIntrospector delegado, String issuerEsperado) {
         this.delegado = delegado;
+        this.issuerEsperado = issuerEsperado;
     }
 
     @Override
     public OAuth2AuthenticatedPrincipal introspect(String token) {
         OAuth2AuthenticatedPrincipal principal = delegado.introspect(token);
+        Object issuer = principal.getAttribute("iss");
+        if (issuer == null || !issuerEsperado.equals(issuer.toString())) {
+            throw new BadOpaqueTokenException("Emissor do token inválido");
+        }
         String usuarioId = principal.getAttribute("sub");
         try {
             UUID.fromString(usuarioId);

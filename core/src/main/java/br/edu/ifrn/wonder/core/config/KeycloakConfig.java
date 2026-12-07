@@ -5,6 +5,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
@@ -29,14 +30,15 @@ public class KeycloakConfig {
     }
 
     @Bean
-    OpaqueTokenIntrospector keycloakTokenIntrospector(KeycloakProperties propriedades) {
+    OpaqueTokenIntrospector keycloakTokenIntrospector(KeycloakProperties propriedades,
+            @Value("${spring.security.oauth2.resourceserver.jwt.issuer-uri}") String issuerEsperado) {
         RestTemplate cliente = new RestTemplate(fabricaHttp(propriedades));
         cliente.getInterceptors().add(new BasicAuthenticationInterceptor(
                 URLEncoder.encode(propriedades.clientId(), StandardCharsets.UTF_8),
                 URLEncoder.encode(propriedades.clientSecret(), StandardCharsets.UTF_8)));
         String endereco = propriedades.serverUrl().replaceAll("/+$", "")
                 + "/realms/" + propriedades.realm() + "/protocol/openid-connect/token/introspect";
-        return new KeycloakTokenIntrospector(new SpringOpaqueTokenIntrospector(endereco, cliente));
+        return new KeycloakTokenIntrospector(new SpringOpaqueTokenIntrospector(endereco, cliente), issuerEsperado);
     }
 
     private JdkClientHttpRequestFactory fabricaHttp(KeycloakProperties propriedades) {

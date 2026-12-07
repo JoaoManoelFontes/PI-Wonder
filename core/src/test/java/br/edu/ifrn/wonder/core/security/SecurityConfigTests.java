@@ -12,16 +12,37 @@ import org.springframework.security.oauth2.core.DefaultOAuth2AuthenticatedPrinci
 import org.springframework.security.oauth2.server.resource.introspection.BadOpaqueTokenException;
 
 class SecurityConfigTests {
+    private static final String ISSUER = "https://auth.wonder.test/realms/wonder";
+
+    @Test
+    void deveRecusarIssuerAusenteOuDivergenteNaIntrospeccao() {
+        for (Map<String, Object> atributos : List.<Map<String, Object>>of(
+                Map.of("sub", UUID.randomUUID().toString()),
+                Map.of("sub", UUID.randomUUID().toString(), "iss", "https://outro.test/realms/wonder"))) {
+            var introspector = new KeycloakTokenIntrospector(token ->
+                    new DefaultOAuth2AuthenticatedPrincipal(atributos, List.of()), ISSUER);
+            assertThatThrownBy(() -> introspector.introspect("token"))
+                    .isInstanceOf(BadOpaqueTokenException.class).hasMessage("Emissor do token inválido");
+        }
+    }
+
+    @Test
+    void devePropagarIndisponibilidadeSemAutenticarPorOutroCaminho() {
+        var falha = new org.springframework.security.oauth2.server.resource.introspection.OAuth2IntrospectionException(
+                "Keycloak indisponível");
+        var introspector = new KeycloakTokenIntrospector(token -> { throw falha; }, ISSUER);
+        assertThatThrownBy(() -> introspector.introspect("token")).isSameAs(falha);
+    }
     @Test
     void devePreservarScopesEMapearRolesDoKeycloakSemCache() {
         String id = UUID.randomUUID().toString();
         AtomicInteger chamadas = new AtomicInteger();
         var introspector = new KeycloakTokenIntrospector(token -> {
             chamadas.incrementAndGet();
-            return new DefaultOAuth2AuthenticatedPrincipal(Map.of("sub", id,
+            return new DefaultOAuth2AuthenticatedPrincipal(Map.of("iss", ISSUER, "sub", id,
                     "realm_access", Map.of("roles", List.of("CUSTOMER", "PROVIDER", "ADMIN", 42))),
                     List.of(new SimpleGrantedAuthority("SCOPE_email")));
-        });
+        }, ISSUER);
         var principal = introspector.introspect("token");
         introspector.introspect("token");
         assertThat(chamadas.get()).isEqualTo(2);
@@ -32,10 +53,10 @@ class SecurityConfigTests {
 
     @Test
     void deveRecusarTokenInativoESubInvalidoSemConcederAcesso() {
-        var inativo = new KeycloakTokenIntrospector(token -> { throw new BadOpaqueTokenException("inactive"); });
+        var inativo = new KeycloakTokenIntrospector(token -> { throw new BadOpaqueTokenException("inactive"); }, ISSUER);
         assertThatThrownBy(() -> inativo.introspect("token")).isInstanceOf(BadOpaqueTokenException.class);
         var invalido = new KeycloakTokenIntrospector(token ->
-                new DefaultOAuth2AuthenticatedPrincipal(Map.of("sub", "inválido"), List.of()));
+                new DefaultOAuth2AuthenticatedPrincipal(Map.of("iss", ISSUER, "sub", "inválido"), List.of()), ISSUER);
         assertThatThrownBy(() -> invalido.introspect("token")).isInstanceOf(BadOpaqueTokenException.class);
     }
 
@@ -43,7 +64,7 @@ class SecurityConfigTests {
     void deveIgnorarRolesAusentesOuMalformadas() {
         for (Object acesso : List.of(Map.of(), Map.of("roles", "ADMIN"), "ADMIN")) {
             var introspector = new KeycloakTokenIntrospector(token -> new DefaultOAuth2AuthenticatedPrincipal(
-                    Map.of("sub", UUID.randomUUID().toString(), "realm_access", acesso), List.of()));
+                    Map.of("iss", ISSUER, "sub", UUID.randomUUID().toString(), "realm_access", acesso), List.of()), ISSUER);
             assertThat(introspector.introspect("token").getAuthorities()).isEmpty();
         }
     }

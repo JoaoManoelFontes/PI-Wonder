@@ -57,6 +57,7 @@ class KeycloakAdminIntegrationTest {
 
     @DynamicPropertySource
     static void propriedades(DynamicPropertyRegistry registro) {
+        registro.add("spring.security.oauth2.resourceserver.jwt.issuer-uri", () -> enderecoKeycloak() + "/realms/wonder");
         registro.add("wonder.keycloak.server-url", KeycloakAdminIntegrationTest::enderecoKeycloak);
         registro.add("wonder.keycloak.realm", () -> "wonder");
         registro.add("wonder.keycloak.client-id", () -> "wonder-core");

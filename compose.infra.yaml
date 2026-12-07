@@ -1,0 +1,43 @@
+name: wonder-infra
+
+services:
+  caddy:
+    image: caddy:2.11.4-alpine
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/etc/caddy/iniciar.sh"]
+    ports:
+      - "80:80/tcp"
+      - "443:443/tcp"
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?Defina APP_DOMAIN}
+      API_DOMAIN: ${API_DOMAIN:?Defina API_DOMAIN}
+      AUTH_DOMAIN: ${AUTH_DOMAIN:?Defina AUTH_DOMAIN}
+      GRAFANA_DOMAIN: ${GRAFANA_DOMAIN:?Defina GRAFANA_DOMAIN}
+      MAILHOG_DOMAIN: ${MAILHOG_DOMAIN:?Defina MAILHOG_DOMAIN}
+      MINIO_API_DOMAIN: ${MINIO_API_DOMAIN:?Defina MINIO_API_DOMAIN}
+      MINIO_CONSOLE_DOMAIN: ${MINIO_CONSOLE_DOMAIN:?Defina MINIO_CONSOLE_DOMAIN}
+      EXPO_WEB_DIST_PATH: ${EXPO_WEB_DIST_PATH:?Defina caminho absoluto do build Expo}
+      CADDY_BASIC_AUTH_USER: ${CADDY_BASIC_AUTH_USER:?Defina usuario MailHog}
+      CADDY_BASIC_AUTH_HASH: ${CADDY_BASIC_AUTH_HASH:?Defina hash bcrypt MailHog}
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./infra/caddy/iniciar.sh:/etc/caddy/iniciar.sh:ro
+      - type: bind
+        source: ${EXPO_WEB_DIST_PATH:?Defina caminho absoluto do build Expo}
+        target: /srv/expo-web
+        read_only: true
+        bind:
+          create_host_path: false
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
+    name: ${DOCKER_PROXY_NETWORK:-wonder-public}
+
+volumes:
+  caddy_data:
+  caddy_config:

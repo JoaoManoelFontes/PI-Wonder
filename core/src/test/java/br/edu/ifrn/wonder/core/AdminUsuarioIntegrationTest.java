@@ -70,6 +70,7 @@ class AdminUsuarioIntegrationTest {
 
     @DynamicPropertySource
     static void propriedades(DynamicPropertyRegistry registro) {
+        registro.add("spring.security.oauth2.resourceserver.jwt.issuer-uri", () -> endereco() + "/realms/wonder");
         registro.add("wonder.keycloak.server-url", AdminUsuarioIntegrationTest::endereco);
         registro.add("wonder.keycloak.client-secret", () -> SECRET);
     }
