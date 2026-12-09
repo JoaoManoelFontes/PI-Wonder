@@ -54,6 +54,14 @@ button,input,select{font:inherit}
 .wonder-info{margin-top:24px;text-align:center;color:var(--muted);font-size:15px}
 .wonder-info a{margin-left:4px}
 .wonder-social{margin-top:18px}
+.wonder-social-divider{display:flex;align-items:center;gap:12px;margin:0 0 18px;color:var(--muted);font-size:13px;line-height:1.2;text-align:center}
+.wonder-social-divider:before,.wonder-social-divider:after{content:'';height:1px;flex:1 1 auto;background:var(--border)}
+.wonder-social-divider span{flex:0 0 auto}
+.wonder-social-list{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.wonder-social-button{display:flex;width:100%;height:52px;align-items:center;justify-content:center;gap:12px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:#4b4650;font-size:16px;font-weight:400;line-height:1;text-decoration:none;transition:border-color .15s ease,background-color .15s ease,box-shadow .15s ease}
+.wonder-social-button:hover{border-color:#bcaacb;background:#fbf9fd;color:var(--text)}
+.wonder-social-button:focus-visible{outline:0;border-color:var(--primary);box-shadow:0 0 0 3px rgba(93,20,166,.12)}
+.wonder-social-button img,.wonder-social-provider-icon{display:block;width:22px;height:22px;flex:0 0 22px;font-size:22px}
 .wonder-alert{display:flex;align-items:flex-start;gap:12px;margin:0 0 22px;padding:14px 16px;border-radius:16px;background:var(--danger-bg);color:var(--danger)}
 .wonder-alert img{width:22px;height:22px;flex:0 0 auto;margin-top:1px}
 .wonder-alert div{display:flex;flex-direction:column;gap:3px}
