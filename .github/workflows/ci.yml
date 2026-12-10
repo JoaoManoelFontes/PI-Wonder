@@ -62,7 +62,12 @@ jobs:
           cache: maven
 
       - name: Test core
-        run: ./mvnw --batch-mode --no-transfer-progress -pl core verify
+        run: >
+          ./mvnw --batch-mode --no-transfer-progress -U
+          -Dmaven.artifact.threads=1
+          -Dmaven.wagon.http.retryHandler.count=5
+          -Dmaven.wagon.httpconnectionManager.ttlSeconds=25
+          -pl core verify
 
       - name: Upload core coverage report
         if: always()
@@ -91,7 +96,12 @@ jobs:
           cache: maven
 
       - name: Test notification
-        run: ./mvnw --batch-mode --no-transfer-progress -pl notification verify
+        run: >
+          ./mvnw --batch-mode --no-transfer-progress -U
+          -Dmaven.artifact.threads=1
+          -Dmaven.wagon.http.retryHandler.count=5
+          -Dmaven.wagon.httpconnectionManager.ttlSeconds=25
+          -pl notification verify
 
       - name: Upload notification coverage report
         if: always()
@@ -120,7 +130,12 @@ jobs:
           cache: maven
 
       - name: Test worker
-        run: ./mvnw --batch-mode --no-transfer-progress -pl worker verify
+        run: >
+          ./mvnw --batch-mode --no-transfer-progress -U
+          -Dmaven.artifact.threads=1
+          -Dmaven.wagon.http.retryHandler.count=5
+          -Dmaven.wagon.httpconnectionManager.ttlSeconds=25
+          -pl worker verify
 
       - name: Upload worker coverage report
         if: always()
